@@ -1,8 +1,31 @@
-# BDA Enablement Portal
+# BDA Data Enablement Portal
 
-A reference design for a data and analytics enablement portal: one front door where business users find the right report, see the data model behind it, ask for access or help, and learn the tools.
+**A reference implementation of an enterprise analytics enablement hub: one place to discover trusted reports, understand semantic models, find analytical tools, and get help.**
 
-It is a demo. Every company, model, report and number describes **Bulldog Analytics (demo organisation)**, a fictional multi-segment manufacturer. Report links, access requests and help requests show a notice instead of opening anything.
+## Why it exists
+
+A well-governed data platform is only useful if people can find, understand, and confidently use what is available. This portal demonstrates how an analytics enablement team can make self-service analytics easier without sacrificing visibility into ownership, model lineage, and data quality.
+
+## What it demonstrates
+
+| Capability | What you can do |
+| --- | --- |
+| **Analytics discovery** | Browse, search, and filter published Report Spaces by business segment and function; discover reports, audiences, usage, and source models. |
+| **Semantic model catalogue** | Explore model certification, ownership, refresh details, access state, and downstream report dependencies. |
+| **Model lineage and data dictionary** | Explore star-schema relationships and search tables, columns, and measures, including their DAX definitions. |
+| **Adoption and enablement** | See platform usage, announcements, viewer geography, analytical tools, and learning resources. |
+| **Guided support** | Work through a structured request for help or access, with drafts saved in the browser. |
+| **Delivery transparency** | See reports, tools, and models in pilot, development, or planning. |
+
+**Demo scope:** Bulldog Analytics is represented by a fictional multi-segment manufacturer. All companies, reports, models, and usage figures are synthetic. Report links, access requests, and help requests show notices rather than connecting to production services.
+
+## How it's built
+
+- **React 19, TypeScript, Vite, Tailwind CSS:** static, responsive application with hash routing.
+- **Data-driven catalogue:** typed fixtures model 8 companies across 4 segments, 13 star-schema semantic models, 44 reports, and 11 Report Spaces.
+- **Consistent lineage:** report usage, downstream dependencies, and Report Spaces are derived from shared model and report records.
+- **Data quality:** Vitest fixture integrity and render tests verify that references, model relationships, and report audiences remain consistent.
+- **No backend or sign-in:** favourites and request drafts are stored on the current device.
 
 ## Sections
 
@@ -51,3 +74,4 @@ React 19, TypeScript, Vite, Tailwind CSS 4, Lucide icons, Raleway and Space Grot
 ## Taking it further
 
 In a real deployment, replace the fixtures with a catalogue sync from the BI platform's admin APIs (workspaces, apps, reports, dataset lineage, usage) and each model's own metadata (`INFO.VIEW` functions), and route Get Help and access requests to a ticketing system.
+
