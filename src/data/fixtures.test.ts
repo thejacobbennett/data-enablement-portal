@@ -1,0 +1,164 @@
+import { describe, expect, it } from 'vitest';
+
+import { boxesOverlap, layoutModel, segmentHitsBox, segmentsCross } from '@/lib/diagram';
+import { dictionaryHref, dictionaryTableFromHash, modelKeyFromHash, pageFromHash } from '@/lib/routes';
+
+import { HIGHLIGHT_TABS, HIGHLIGHTS, IN_DEVELOPMENT, INTERNAL_TOOLS } from './content';
+import { MODELS } from './models';
+import { COMPANIES, FUNCTIONS, SEGMENTS } from './org';
+import { downstreamReports, querySpaces, REPORT_SPACES, REPORTS } from './reports';
+import { missing, QUESTIONS, requestSummary } from './request';
+
+const modelKeys = new Set(MODELS.map((m) => m.key));
+const reportIds = new Set(REPORTS.map((r) => r.id));
+const segments = new Set(SEGMENTS.map((s) => s.code));
+
+describe('data models', () => {
+  it('have unique keys', () => {
+    expect(modelKeys.size).toBe(MODELS.length);
+  });
+
+  it.each(MODELS.map((m) => [m.name, m] as const))('%s relationships join tables and columns that exist', (_, model) => {
+    const tables = new Map(model.tables.map((t) => [t.name, new Set(t.columns.map((c) => c.name))]));
+    for (const r of model.relationships) {
+      expect(tables.get(r.fromTable), `${r.fromTable} in ${model.name}`).toBeDefined();
+      expect(tables.get(r.toTable), `${r.toTable} in ${model.name}`).toBeDefined();
+      expect(tables.get(r.fromTable)!.has(r.fromColumn), `${r.fromTable}[${r.fromColumn}]`).toBe(true);
+      expect(tables.get(r.toTable)!.has(r.toColumn), `${r.toTable}[${r.toColumn}]`).toBe(true);
+    }
+  });
+
+  it('each have at least one fact, a date table and a measure', () => {
+    for (const m of MODELS) {
+      expect(m.tables.some((t) => t.role === 'fact'), m.name).toBe(true);
+      expect(m.tables.some((t) => t.role === 'date'), m.name).toBe(true);
+      expect(m.tables.flatMap((t) => t.measures).length, m.name).toBeGreaterThan(0);
+    }
+  });
+
+  it('each have at least one downstream report', () => {
+    for (const m of MODELS) expect(downstreamReports(m.key).length, m.name).toBeGreaterThan(0);
+  });
+
+  it('each have at least 3 dimensions, including Date and Company', () => {
+    for (const m of MODELS) {
+      const dims = m.tables.filter((t) => t.role !== 'fact').map((t) => t.name);
+      expect(dims.length, m.name).toBeGreaterThanOrEqual(3);
+      expect(dims, m.name).toContain('DIM_Date');
+      expect(dims, m.name).toContain('DIM_Company');
+    }
+  });
+
+  it('are pure star schemas: every relationship runs fact → dimension, and every table is connected', () => {
+    for (const m of MODELS) {
+      const role = new Map(m.tables.map((t) => [t.name, t.role]));
+      for (const r of m.relationships) {
+        expect(role.get(r.fromTable), `${m.name}: ${r.fromTable}`).toBe('fact');
+        expect(role.get(r.toTable), `${m.name}: ${r.toTable}`).not.toBe('fact');
+      }
+      const joined = new Set(m.relationships.flatMap((r) => [r.fromTable, r.toTable]));
+      for (const t of m.tables) expect(joined.has(t.name), `${m.name}: ${t.name} is disconnected`).toBe(true);
+    }
+  });
+
+  it('lay out every table without overlapping cards or lines running under other cards', () => {
+    for (const m of MODELS) {
+      const layout = layoutModel(m);
+      expect(layout.boxes.map((b) => b.name).sort()).toEqual(m.tables.map((t) => t.name).sort());
+      expect(layout.edges.length).toBe(m.relationships.length);
+      layout.boxes.forEach((a, i) => layout.boxes.slice(i + 1).forEach((b) => expect(boxesOverlap(a, b), `${m.name}: ${a.name} / ${b.name}`).toBe(false)));
+      for (const e of layout.edges)
+        for (const b of layout.boxes)
+          if (b.name !== e.from && b.name !== e.to) expect(segmentHitsBox(e.points[0], e.points[1], b), `${m.name}: ${e.from}→${e.to} under ${b.name}`).toBe(false);
+    }
+  });
+
+  it('draw single-fact models with no crossing lines', () => {
+    const single = MODELS.filter((m) => m.tables.filter((t) => t.role === 'fact').length === 1);
+    expect(single.length).toBeGreaterThan(3);
+    for (const m of single) {
+      const { edges } = layoutModel(m);
+      edges.forEach((a, i) =>
+        edges.slice(i + 1).forEach((b) => expect(segmentsCross(a.points[0], a.points[1], b.points[0], b.points[1]), `${m.name}: ${a.to} × ${b.to}`).toBe(false)),
+      );
+    }
+  });
+});
+
+describe('reports', () => {
+  it('have unique ids', () => {
+    expect(reportIds.size).toBe(REPORTS.length);
+  });
+
+  it('only reference models that exist', () => {
+    for (const r of REPORTS) for (const k of r.models) expect(modelKeys.has(k), `${r.name} → ${k}`).toBe(true);
+  });
+
+  it('use known segments and functions', () => {
+    for (const r of REPORTS) {
+      expect(segments.has(r.segment)).toBe(true);
+      for (const f of r.functions) expect(FUNCTIONS).toContain(f);
+    }
+  });
+
+  it('each belong to exactly one Report Space', () => {
+    for (const r of REPORTS) expect(REPORT_SPACES.filter((rs) => rs.reportIds.includes(r.id)).length, r.name).toBe(1);
+  });
+});
+
+describe('report spaces', () => {
+  it('have unique keys and at least one report', () => {
+    expect(new Set(REPORT_SPACES.map((rs) => rs.key)).size).toBe(REPORT_SPACES.length);
+    for (const rs of REPORT_SPACES) expect(rs.reportIds.length, rs.title).toBeGreaterThan(0);
+  });
+
+  it('only list reports that exist, and audiences only show the space’s own reports', () => {
+    for (const rs of REPORT_SPACES) {
+      for (const id of rs.reportIds) expect(reportIds.has(id), `${rs.title} → ${id}`).toBe(true);
+      for (const a of rs.audiences) for (const id of a.reportIds) expect(rs.reportIds, `${rs.title}/${a.name} → ${id}`).toContain(id);
+    }
+  });
+
+  it('every report is visible to at least one audience', () => {
+    for (const rs of REPORT_SPACES) {
+      const seen = new Set(rs.audiences.flatMap((a) => a.reportIds));
+      for (const id of rs.reportIds) expect(seen.has(id), `${rs.title} → ${id}`).toBe(true);
+    }
+  });
+
+  it('can be found by a report page name and filtered by segment', () => {
+    expect(querySpaces(REPORT_SPACES, { text: 'Variance Bridge' }).map((rs) => rs.key)).toContain('industrial-materials');
+    expect(querySpaces(REPORT_SPACES, { segment: 'FS' }).map((rs) => rs.key)).toEqual(['field-services']);
+    expect(querySpaces(REPORT_SPACES, { fn: 'IT' }).every((rs) => rs.functions.includes('IT'))).toBe(true);
+  });
+});
+
+describe('content', () => {
+  it('uses known segments', () => {
+    for (const x of [...INTERNAL_TOOLS, ...IN_DEVELOPMENT]) expect(segments.has(x.segment), x.title).toBe(true);
+    for (const c of COMPANIES) expect(segments.has(c.segment), c.name).toBe(true);
+  });
+
+  it('has an entry or empty text for every highlight tab', () => {
+    for (const t of HIGHLIGHT_TABS) expect(HIGHLIGHTS[t.id]).toBeDefined();
+  });
+});
+
+describe('request form', () => {
+  it('requires answers before moving on and builds a summary', () => {
+    expect(missing(0, {}).map((q) => q.id)).toEqual(['name', 'segment', 'function']);
+    expect(missing(2, { summary: 'x', details: 'y' })).toEqual([]);
+    expect(requestSummary({ name: 'Sam', summary: 'Add a field' })).toContain('Add a field');
+    expect(QUESTIONS.every((q) => q.kind !== 'choice' || (q.options?.length ?? 0) > 1)).toBe(true);
+  });
+});
+
+describe('routes', () => {
+  it('parse pages, model views and dictionaries', () => {
+    expect(pageFromHash('#/data-models/finance')).toBe('data-models');
+    expect(pageFromHash('#/nope')).toBe('home');
+    expect(modelKeyFromHash('#/data-models/finance/dictionary/DIM_Date')).toBe('finance');
+    expect(dictionaryTableFromHash(dictionaryHref('finance', 'DIM_Date'))).toBe('DIM_Date');
+    expect(dictionaryTableFromHash('#/data-models/finance')).toBeNull();
+  });
+});
