@@ -2,6 +2,10 @@
 
 **A reference implementation of an enterprise analytics enablement hub: one place to discover trusted reports, understand semantic models, find analytical tools, and get help.**
 
+[**Live app → thejacobbennett.github.io/data-enablement-portal/**](https://thejacobbennett.github.io/data-enablement-portal/) · No sign-in required
+
+![Data Enablement Portal home with announcements, internal tools, and fictional-data disclaimer](docs/screenshots/data-enablement-home.jpg)
+
 ## Why it exists
 
 A well-governed data platform is only useful if people can find, understand, and confidently use what is available. This portal demonstrates how an analytics enablement team can make self-service analytics easier without sacrificing visibility into ownership, model lineage, and data quality.
@@ -18,6 +22,22 @@ A well-governed data platform is only useful if people can find, understand, and
 | **Delivery transparency** | See reports, tools, and models in pilot, development, or planning. |
 
 **Demo scope:** Bulldog Analytics is represented by a fictional multi-segment manufacturer. All companies, reports, models, and usage figures are synthetic. Report links, access requests, and help requests show notices rather than connecting to production services.
+
+## App preview
+
+![Searchable report catalogue organized by business segment and function](docs/screenshots/data-enablement-catalog.jpg)
+
+*Searchable report catalogue organized by business segment and function.*
+
+![Finance semantic model ownership, refresh and star-schema relationships](docs/screenshots/data-enablement-finance-model.jpg)
+
+*Finance semantic model ownership, refresh and star-schema relationships.*
+
+![Searchable finance model dictionary with DAX definitions](docs/screenshots/data-enablement-dictionary.jpg)
+
+*Searchable finance model dictionary with DAX definitions.*
+
+*Screenshots captured from the live public app on December 21, 2026, using illustrative demo data.*
 
 ## How it's built
 
@@ -55,6 +75,8 @@ All fixtures are typed TypeScript in `src/data`:
 Models' downstream lists, Report Spaces and usage figures are all derived from the same report records. `src/data/fixtures.test.ts` checks that they stay consistent: every report's models exist, every relationship joins real columns, every report sits in exactly one Report Space and is visible to at least one audience.
 
 ## Run it
+
+The public demo is published automatically from `main` by [the GitHub Pages workflow](.github/workflows/deploy-pages.yml), which installs dependencies, runs tests and builds the app before deployment.
 
 Requires Node 20+ and pnpm.
 
