@@ -16,7 +16,7 @@ A well-governed data platform is only useful if people can find, understand, and
 | --- | --- |
 | **Analytics discovery** | Browse, search, and filter published Report Spaces by business segment and function; discover reports, audiences, usage, and source models. |
 | **Semantic model catalogue** | Explore model certification, ownership, refresh details, access state, and downstream report dependencies. |
-| **Model lineage and data dictionary** | Explore star-schema relationships and search tables, columns, and measures, including their DAX definitions. |
+| **Model lineage and data dictionary** | Explore consistent inverted-L star-schema diagrams (facts left, dimensions top, dates bottom) and search tables, columns, and measures, including their DAX definitions. |
 | **Adoption and enablement** | See platform usage, announcements, viewer geography, analytical tools, and learning resources. |
 | **Guided support** | Work through a structured request for help or access, with drafts saved in the browser. |
 | **Delivery transparency** | See reports, tools, and models in pilot, development, or planning. |
@@ -29,9 +29,9 @@ A well-governed data platform is only useful if people can find, understand, and
 
 *Searchable report catalogue organized by business segment and function.*
 
-![Finance semantic model ownership, refresh and star-schema relationships](docs/screenshots/data-enablement-finance-model.jpg)
+![Finance semantic model ownership, refresh and inverted-L star-schema relationships](docs/screenshots/data-enablement-finance-model.jpg)
 
-*Finance semantic model ownership, refresh and star-schema relationships.*
+*Finance semantic model ownership, refresh and inverted-L star-schema relationships.*
 
 ![Searchable finance model dictionary with DAX definitions](docs/screenshots/data-enablement-dictionary.jpg)
 
