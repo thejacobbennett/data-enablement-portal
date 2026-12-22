@@ -73,6 +73,28 @@ describe('data models', () => {
     }
   });
 
+  it('uses the inverted-L layout for every model', () => {
+    for (const m of MODELS) {
+      const { boxes } = layoutModel(m);
+      const facts = boxes.filter((b) => b.role === 'fact');
+      const dims = boxes.filter((b) => b.role === 'dim');
+      const dates = boxes.filter((b) => b.role === 'date');
+      expect(new Set(facts.map((b) => b.x)).size, m.name).toBe(1);
+      expect(new Set(dims.map((b) => b.y)).size, m.name).toBe(1);
+      expect(new Set(dates.map((b) => b.y)).size, m.name).toBe(1);
+      for (const f of facts) {
+        for (const d of dims) {
+          expect(d.x, m.name).toBeGreaterThan(f.x + f.w);
+          expect(d.y + d.h, m.name).toBeLessThan(f.y);
+        }
+        for (const d of dates) {
+          expect(d.x, m.name).toBeGreaterThan(f.x + f.w);
+          expect(d.y, m.name).toBeGreaterThan(f.y + f.h);
+        }
+      }
+    }
+  });
+
   it('draw single-fact models with no crossing lines', () => {
     const single = MODELS.filter((m) => m.tables.filter((t) => t.role === 'fact').length === 1);
     expect(single.length).toBeGreaterThan(3);

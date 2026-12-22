@@ -20,7 +20,7 @@ function Diagram({ model }: { model: DataModel }) {
   const lit = (e: { from: string; to: string }) => !hover || e.from === hover || e.to === hover;
   return (
     <div className="card mt-4 overflow-x-auto p-3">
-      <svg viewBox={`0 0 ${layout.width} ${layout.height}`} width={layout.width} height={layout.height} role="img" aria-label={`${model.name} star schema diagram`}>
+      <svg viewBox={`0 0 ${layout.width} ${layout.height}`} width={layout.width} height={layout.height} role="img" aria-label={`${model.name} inverted-L star schema diagram`}>
         <defs>
           <marker id="filter-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M0,0 L10,5 L0,10 z" fill="var(--color-ink-muted)" />
@@ -61,10 +61,10 @@ function Diagram({ model }: { model: DataModel }) {
             <text x={b.x + 18} y={b.y + b.h / 2 + 4} fontSize="11" fontWeight={700} textAnchor="middle" fill="#ffffff">
               {ROLE_BADGE[b.role]}
             </text>
-            <text x={b.x + 36} y={b.y + 20} fontSize="12" fontWeight={700} fill="var(--color-ink)">
+            <text x={b.x + 36} y={b.y + b.h / 2 - 3} fontSize="12" fontWeight={700} fill="var(--color-ink)">
               {b.name}
             </text>
-            <text x={b.x + 36} y={b.y + 35} fontSize="10" fill="var(--color-ink-muted)">
+            <text x={b.x + 36} y={b.y + b.h / 2 + 12} fontSize="10" fill="var(--color-ink-muted)">
               {ROLE_LABEL[b.role]}
             </text>
           </a>
@@ -129,7 +129,7 @@ export function ModelViewPage({ modelKey }: { modelKey: string }) {
 
       <section className="mt-8" aria-labelledby="diagram">
         <SectionHeader id="diagram" title="Diagram" />
-        <p className="mt-2 text-sm text-ink-muted">Star schema: facts (F) in the centre, dimensions (D) and date tables (T) around them. 1 marks the dimension end, * the fact end, and arrows show filter direction. Dashed lines are inactive. Hover a table to highlight its relationships; select it to open the dictionary.</p>
+        <p className="mt-2 text-sm text-ink-muted">Inverted-L star schema: facts (F) on the left, dimensions (D) along the top, and date dimensions (T) along the bottom. 1 marks the dimension end, * the fact end, and arrows show filter direction. Dashed lines are inactive. Hover a table to highlight its relationships; select it to open the dictionary.</p>
         <Diagram model={model} />
       </section>
 
