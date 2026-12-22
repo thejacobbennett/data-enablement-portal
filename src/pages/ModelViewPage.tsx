@@ -49,8 +49,8 @@ function Diagram({ model }: { model: DataModel }) {
                 </title>
               </line>
               <line x1={mx - ux * 4} y1={my - uy * 4} x2={mx + ux * 4} y2={my + uy * 4} stroke="transparent" markerEnd="url(#filter-arrow)" markerStart={e.both ? 'url(#filter-arrow)' : undefined} />
-              {label(dx - ux * -12 + uy * 8, dy - uy * -12 - ux * 8, '1')}
-              {label(fx - ux * 12 + uy * 8, fy - uy * 12 - ux * 8, '*')}
+              {label(dx + 8, dy + (dy > fy ? -12 : 12), '1')}
+              {label(fx + 14, fy - 3, '*')}
             </g>
           );
         })}
