@@ -1,7 +1,7 @@
 /**
  * Inverted-L semantic model layout: facts stack on the left, ordinary dimensions
  * span the top, and date dimensions span the bottom. Relationship lines stay
- * in the open area between the three groups, with distinct ports for each edge.
+ * in the open area between the three groups, with distinct ports for each edge and orthogonal elbow routing.
  */
 import type { DataModel, TableRole } from '@/data/models';
 
@@ -21,8 +21,8 @@ export interface Edge {
   to: string;
   active: boolean;
   both: boolean;
-  /** [fact end, dimension end], each on its card's border. */
-  points: [[number, number], [number, number]];
+  /** [fact port, right-angle elbow, dimension port]. */
+  points: [Pt, Pt, Pt];
 }
 
 export interface Layout {
@@ -52,7 +52,7 @@ export function layoutModel(model: DataModel): Layout {
 
   let y = PAD + CARD_H + ROW_GAP;
   const factBoxes: Box[] = facts.map((t) => {
-    const h = Math.max(CARD_H, connected(t.name) * 12 + 12);
+    const h = Math.max(CARD_H, connected(t.name) * 16 + 12);
     const b = { name: t.name, role: t.role, x: PAD, y, w: CARD_W, h };
     y += h + GAP;
     return b;
@@ -75,30 +75,34 @@ export function layoutModel(model: DataModel): Layout {
   });
 
   // Spread relationship endpoints on the inward-facing dimension edges.
-  // Reverse the order on the bottom row so the lines fan naturally.
+  // Reverse the bottom row order; offset date lanes from business lanes.
   for (const d of boxes.filter((b) => b.role !== 'fact')) {
     const incoming = links.filter((l) => l.d === d)
       .sort((l, r) => (center(l.f) - center(r.f)) * (d.role === 'date' ? -1 : 1));
-    const gap = Math.min(24, (d.w - 24) / Math.max(1, incoming.length));
+    const gap = Math.min(22, (d.w - 24) / Math.max(1, incoming.length));
     incoming.forEach((l, i) => {
-      l.b = [d.x + d.w / 2 + (i - (incoming.length - 1) / 2) * gap,
+      l.b = [d.x + d.w / 2 + (i - (incoming.length - 1) / 2) * gap + (d.role === 'date' ? 8 : 0),
         d.role === 'date' ? d.y : d.y + d.h];
     });
   }
 
-  // Sort each fact's ports by direction to avoid crossings in single-fact models.
-  // Multiple facts can share dimensions; hovering isolates their relationships.
+  // Top relationships leave the fact in left-to-right dimension order.
+  // Bottom relationships leave in reverse order, so an individual fact's
+  // horizontal and vertical runs never cross each other.
   for (const f of factBoxes) {
     const outgoing = links.filter((l) => l.f === f)
-      .sort((l, r) => (l.b[1] - center(f)) / (l.b[0] - f.x - f.w)
-        - (r.b[1] - center(f)) / (r.b[0] - f.x - f.w));
+      .sort((l, r) => {
+        const ld = l.d.role === 'date';
+        const rd = r.d.role === 'date';
+        return ld !== rd ? Number(ld) - Number(rd) : (l.b[0] - r.b[0]) * (ld ? -1 : 1);
+      });
     outgoing.forEach((l, i) => {
-      l.a = [f.x + f.w, center(f) + (i - (outgoing.length - 1) / 2) * 12];
+      l.a = [f.x + f.w, center(f) + (i - (outgoing.length - 1) / 2) * 16];
     });
   }
 
   const edges: Edge[] = links.map(({ r, f, d, a, b }) => ({
-    from: f.name, to: d.name, active: r.active, both: r.bothDirections, points: [a, b],
+    from: f.name, to: d.name, active: r.active, both: r.bothDirections, points: [a, [b[0], a[1]], b],
   }));
   return {
     boxes, edges,

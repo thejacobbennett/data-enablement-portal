@@ -16,7 +16,7 @@ A well-governed data platform is only useful if people can find, understand, and
 | --- | --- |
 | **Analytics discovery** | Browse, search, and filter published Report Spaces by business segment and function; discover reports, audiences, usage, and source models. |
 | **Semantic model catalogue** | Explore model certification, ownership, refresh details, access state, and downstream report dependencies. |
-| **Model lineage and data dictionary** | Explore consistent inverted-L star-schema diagrams (facts left, dimensions top, dates bottom) and search tables, columns, and measures, including their DAX definitions. |
+| **Model lineage and data dictionary** | Explore consistent inverted-L star-schema diagrams (facts left, dimensions top, dates bottom; right-angle relationship lines) and search tables, columns, and measures, including their DAX definitions. |
 | **Adoption and enablement** | See platform usage, announcements, viewer geography, analytical tools, and learning resources. |
 | **Guided support** | Work through a structured request for help or access, with drafts saved in the browser. |
 | **Delivery transparency** | See reports, tools, and models in pilot, development, or planning. |
@@ -54,7 +54,7 @@ A well-governed data platform is only useful if people can find, understand, and
 | Home | Highlights and announcements, previews of each section, platform adoption, viewer locations |
 | Report Spaces | Published apps, searchable by name, report or page, filterable by segment and function. A drawer lists each space's audiences, reports, pages, usage and source models. Favourites are kept in the browser. |
 | Data Models | Semantic models with certification, owner, refresh, access state and downstream reports |
-| Model view | Diagram (facts left, dimensions top, dates bottom), tables, refresh details, downstream reports |
+| Model view | Diagram (facts left, dimensions top, dates bottom; orthogonal relationships), tables, refresh details, downstream reports |
 | Data dictionary | Every table, column and measure (with DAX) for a model, searchable |
 | Analytical Tools | Internal tools plus Fabric and Power BI features |
 | Under Construction | Reports, tools and models in pilot, building or planned |

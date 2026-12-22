@@ -27,12 +27,10 @@ function Diagram({ model }: { model: DataModel }) {
           </marker>
         </defs>
         {layout.edges.map((e, i) => {
-          const [[fx, fy], [dx, dy]] = e.points;
-          const mx = (fx + dx) / 2;
-          const my = (fy + dy) / 2;
-          // Small arrow at the midpoint pointing from the dimension to the fact (filter direction).
-          const ux = (fx - dx) / (Math.hypot(fx - dx, fy - dy) || 1);
-          const uy = (fy - dy) / (Math.hypot(fx - dx, fy - dy) || 1);
+          const [[fx, fy], [ex], [dx, dy]] = e.points;
+          // Filter arrow on the horizontal run, pointing from dimension to fact.
+          const mx = fx + Math.min(42, (ex - fx) / 2);
+          const path = `M ${fx} ${fy} H ${ex} V ${dy}`;
           const on = lit(e);
           const stroke = on && hover ? 'var(--color-accent)' : 'var(--color-ink-muted)';
           const label = (x: number, y: number, t: string) => (
@@ -42,15 +40,15 @@ function Diagram({ model }: { model: DataModel }) {
           );
           return (
             <g key={i} opacity={on ? 1 : 0.18}>
-              <line x1={fx} y1={fy} x2={dx} y2={dy} stroke={stroke} strokeWidth={on && hover ? 2 : 1.4} strokeDasharray={e.active ? undefined : '5 4'}>
+              <path d={path} fill="none" stroke={stroke} strokeWidth={on && hover ? 2 : 1.4} strokeLinejoin="round" strokeDasharray={e.active ? undefined : '5 4'}>
                 <title>
                   {e.to} (1) → {e.from} (*){e.active ? '' : ' · inactive'}
                   {e.both ? ' · both directions' : ''}
                 </title>
-              </line>
-              <line x1={mx - ux * 4} y1={my - uy * 4} x2={mx + ux * 4} y2={my + uy * 4} stroke="transparent" markerEnd="url(#filter-arrow)" markerStart={e.both ? 'url(#filter-arrow)' : undefined} />
-              {label(dx + 8, dy + (dy > fy ? -12 : 12), '1')}
-              {label(fx + 14, fy - 3, '*')}
+              </path>
+              <line x1={mx + 4} y1={fy} x2={mx - 4} y2={fy} stroke="transparent" markerEnd="url(#filter-arrow)" markerStart={e.both ? 'url(#filter-arrow)' : undefined} />
+              {label(dx + 9, dy + (dy > fy ? -11 : 11), '1')}
+              {label(fx + 10, fy - 6, '*')}
             </g>
           );
         })}
@@ -129,7 +127,7 @@ export function ModelViewPage({ modelKey }: { modelKey: string }) {
 
       <section className="mt-8" aria-labelledby="diagram">
         <SectionHeader id="diagram" title="Diagram" />
-        <p className="mt-2 text-sm text-ink-muted">Inverted-L star schema: facts (F) on the left, dimensions (D) along the top, and date dimensions (T) along the bottom. 1 marks the dimension end, * the fact end, and arrows show filter direction. Dashed lines are inactive. Hover a table to highlight its relationships; select it to open the dictionary.</p>
+        <p className="mt-2 text-sm text-ink-muted">Inverted-L star schema: facts (F) on the left, dimensions (D) along the top, and date dimensions (T) along the bottom. Right-angle lines show relationships. 1 marks the dimension end, * the fact end, and arrows show filter direction. Dashed lines are inactive. Hover a table to highlight its relationships; select it to open the dictionary.</p>
         <Diagram model={model} />
       </section>
 

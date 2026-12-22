@@ -69,7 +69,9 @@ describe('data models', () => {
       layout.boxes.forEach((a, i) => layout.boxes.slice(i + 1).forEach((b) => expect(boxesOverlap(a, b), `${m.name}: ${a.name} / ${b.name}`).toBe(false)));
       for (const e of layout.edges)
         for (const b of layout.boxes)
-          if (b.name !== e.from && b.name !== e.to) expect(segmentHitsBox(e.points[0], e.points[1], b), `${m.name}: ${e.from}→${e.to} under ${b.name}`).toBe(false);
+          if (b.name !== e.from && b.name !== e.to) {
+            for (let i = 1; i < e.points.length; i++) expect(segmentHitsBox(e.points[i - 1], e.points[i], b), `${m.name}: ${e.from}→${e.to} under ${b.name}`).toBe(false);
+          }
     }
   });
 
@@ -95,13 +97,34 @@ describe('data models', () => {
     }
   });
 
+  it('routes all relationships horizontally then vertically, with unique ports', () => {
+    for (const m of MODELS) {
+      const { edges } = layoutModel(m);
+      const from = new Set<string>();
+      const to = new Set<string>();
+      for (const e of edges) {
+        const [a, elbow, b] = e.points;
+        expect(a[1]).toBe(elbow[1]);
+        expect(elbow[0]).toBe(b[0]);
+        expect(elbow[0]).toBeGreaterThan(a[0]);
+        expect(elbow[1]).not.toBe(b[1]);
+        const f = a.join(',');
+        const d = String(b[0]);
+        expect(from.has(f)).toBe(false);
+        expect(to.has(d)).toBe(false);
+        from.add(f);
+        to.add(d);
+      }
+    }
+  });
+
   it('draw single-fact models with no crossing lines', () => {
     const single = MODELS.filter((m) => m.tables.filter((t) => t.role === 'fact').length === 1);
     expect(single.length).toBeGreaterThan(3);
     for (const m of single) {
       const { edges } = layoutModel(m);
       edges.forEach((a, i) =>
-        edges.slice(i + 1).forEach((b) => expect(segmentsCross(a.points[0], a.points[1], b.points[0], b.points[1]), `${m.name}: ${a.to} × ${b.to}`).toBe(false)),
+        edges.slice(i + 1).forEach((b) => expect(a.points.slice(1).some((p, j) => b.points.slice(1).some((q, k) => segmentsCross(a.points[j], p, b.points[k], q))), `${m.name}: ${a.to} × ${b.to}`).toBe(false)),
       );
     }
   });
