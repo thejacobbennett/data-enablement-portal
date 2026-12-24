@@ -197,6 +197,8 @@ export const MODELS: DataModel[] = [
     sources: ['ERP general ledger', 'Planning system'],
     tables: [
       fact('FACT_Financials', 'Posted journal lines, plus period-end balances for balance sheet accounts.', 18_400_000, [key('Company Code', 'Company.'), key('GL Account', 'Account.'), key('Profit Center Code', 'Profit center.'), key('Cost Center Code', 'Cost center.'), date('Posting Date', 'Posting date.'), money('Amount (LC)', 'Amount in local currency.'), money('Amount (USD)', 'Amount translated to USD.'), text('Document Type', 'Journal document type.')], [
+        m('Amount USD', 'Income Statement', 'Illustrative sum of source-translated USD amounts in the selected account and date context.', 'SUM(FACT_Financials[Amount (USD)])'),
+        m('COGS', 'Income Statement', 'Illustrative direct cost from GL accounts classified COGS; positive debit convention.', 'CALCULATE([Amount USD], DIM_GLAccount[Account Class] = "COGS")'),
         m('Revenue', 'Income Statement', 'Net revenue (account class Revenue), sign-flipped.', "-CALCULATE([Amount USD], DIM_GLAccount[Account Class] = \"Revenue\")"),
         m('Gross Margin', 'Income Statement', 'Revenue less cost of goods sold.', '[Revenue] - [COGS]'),
         m('Gross Margin %', 'Income Statement', 'Gross margin over revenue.', 'DIVIDE([Gross Margin], [Revenue])', 'Percentage'),
