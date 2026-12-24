@@ -23,6 +23,15 @@ A well-governed data platform is only useful if people can find, understand, and
 
 **Demo scope:** Bulldog Analytics is represented by a fictional multi-segment manufacturer. All companies, reports, models, and usage figures are synthetic. Report links, access requests, and help requests show notices rather than connecting to production services.
 
+## Analytical integrity
+
+Open the Finance Model's data dictionary, select `FACT_Financials`, and expand **Gross Margin % → Analytical evidence**. The example documents business purpose, source, formula, scope, exclusions, validation status, and sensitivity; the supporting revenue/COGS expressions are illustrative. Undocumented measures are explicitly marked rather than presented as tested.
+
+- Model ownership, sources, last-refresh values, certification, and model-level downstream dependencies are fictional metadata. They are not observed production status or measure-level impact analysis.
+- The portal's sample date dimension uses a calendar fiscal year; its metadata must not be treated as the same dataset as the Finance Insights reporting demo.
+- `pnpm test` checks fixture relationships and rendering, including evidence status. It does not execute DAX, test RLS, or reconcile a real ledger.
+- The [independent finance lab](https://github.com/thejacobbennett/enterprise-analytics-playbook/blob/main/reference-implementations/finance-model/defensibility-case.md) demonstrates numerical reproduction. See the [Enterprise Analytics Playbook](https://github.com/thejacobbennett/enterprise-analytics-playbook), [Finance Insights](https://github.com/thejacobbennett/finance-insights-reporting), and [Reporting Studio](https://github.com/thejacobbennett/reporting-studio) for complementary implementation examples.
+
 ## App preview
 
 ![Searchable report catalogue organized by business segment and function](docs/screenshots/data-enablement-catalog.jpg)

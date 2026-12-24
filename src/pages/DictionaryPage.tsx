@@ -3,6 +3,8 @@ import { useMemo, useState } from 'react';
 
 import { inputClass } from '@/components/ui';
 import { modelByKey } from '@/data/models';
+import { metricEvidence } from '@/data/metricEvidence';
+import { downstreamReports } from '@/data/reports';
 import { dictionaryHref, hrefFor, modelViewHref } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 
@@ -47,6 +49,10 @@ export function DictionaryPage({ modelKey, table }: { modelKey: string; table: s
       </a>
       <p className="eyebrow mt-3">Data dictionary</p>
       <h1 className="mt-1 text-3xl font-bold tracking-tight">{model.name}</h1>
+      <section className="card mt-4 p-4 text-sm">
+        <h2 className="font-semibold">Analytical evidence</h2>
+        <p className="mt-1 text-ink-muted">Fictional catalogue metadata only; not engine-validated. Review source, ownership and refresh in the <a href={modelViewHref(model.key)} className="text-accent underline">model view</a>. This model has {downstreamReports(model.key).length} downstream report references, not verified measure-level lineage.</p>
+      </section>
       <div className="mt-6 grid gap-6 lg:grid-cols-[240px_1fr]">
         <nav aria-label="Tables" className="space-y-1">
           <a href={dictionaryHref(model.key)} className={cn('block rounded-md px-3 py-1.5 text-sm', !table ? 'bg-accent-tint font-semibold' : 'text-ink-muted hover:text-ink')}>
@@ -66,7 +72,9 @@ export function DictionaryPage({ modelKey, table }: { modelKey: string; table: s
             <input className={cn(inputClass, 'pl-9')} placeholder="Search fields" value={text} onChange={(e) => setText(e.target.value)} />
           </label>
           <ul className="mt-4 space-y-2">
-            {shown.map((f) => (
+            {shown.map((f) => {
+              const evidence = f.kind === 'measure' ? metricEvidence(model.key, f.table, f.name) : undefined;
+              return (
               <li key={`${f.table}/${f.kind}/${f.name}`} className="card p-4">
                 <div className="flex flex-wrap items-center gap-2">
                   {f.kind === 'measure' ? <Calculator aria-hidden className="size-4 text-accent" /> : <Columns3 aria-hidden className="size-4 text-blue" />}
@@ -78,8 +86,19 @@ export function DictionaryPage({ modelKey, table }: { modelKey: string; table: s
                 </div>
                 <p className="mt-1 text-sm text-ink-muted">{f.description}</p>
                 {f.expression && <pre className="mt-2 overflow-x-auto rounded-md bg-page px-3 py-2 text-xs text-ink-muted">{f.expression}</pre>}
+                {f.kind === 'measure' && (
+                  <details className="mt-3 border-t border-line pt-2 text-sm">
+                    <summary className="cursor-pointer font-medium text-accent">Analytical evidence {evidence ? '· worked example' : '· not documented'}</summary>
+                    {evidence ? (
+                      <div className="mt-3 space-y-2 text-ink-muted">
+                        {([['Purpose', evidence.purpose], ['Source', evidence.source], ['Assumptions', evidence.assumption], ['Scope and exclusions', evidence.scope], ['Validation status', evidence.validation], ['Sensitivity', evidence.sensitivity]]).map(([label, value]) => <p key={label}><b className="text-ink">{label}:</b> {value}</p>)}
+                        <a href={evidence.caseUrl} target="_blank" rel="noreferrer" className="text-accent underline">Reproduce the independent finance lab (separate synthetic data)</a>
+                      </div>
+                    ) : <p className="mt-2 text-ink-muted">No measure-level assumptions, exclusions or validation evidence supplied in this prototype. Confirm these with the model steward before relying on the measure.</p>}
+                  </details>
+                )}
               </li>
-            ))}
+            ); })}
             {!shown.length && <li className="card p-4 text-ink-muted">No fields match.</li>}
           </ul>
         </div>
